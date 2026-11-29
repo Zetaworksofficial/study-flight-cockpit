@@ -208,6 +208,24 @@
     ].join('\n');
   }
 
+  function materialDirective(opts) {
+    if (!window.Materials || typeof window.Materials.hasActive !== 'function') return '';
+    if (!window.Materials.hasActive()) return '';
+    var action = '';
+    if (opts.docAction === 'step') {
+      action = ' The student pressed "Teach this document step-by-step", so open at the document\'s first section and draw a structured lesson in its own sequence.';
+    } else if (opts.docAction === 'formulas') {
+      action = ' The student pressed "Extract key formulas and exam traps", so put one formula per block with the exact trap beside it, then a compact comparison table.';
+    } else if (opts.docAction === 'quiz') {
+      action = ' The student pressed "Quiz me from these notes", so run an active-recall drill strictly from this material, one question at a time, and do not reveal the answers.';
+    }
+    return ' STUDENT UPLOAD: Teach directly from the student\'s uploaded study material first. ' +
+      'Reference specific definitions, formulas, and questions from their document, break them down step-by-step on the whiteboard, ' +
+      'and quiz them on the exact traps in their uploaded notes. ' +
+      'If the material does not cover something, say so plainly instead of inventing content.' + action +
+      '\n\n' + window.Materials.contextBlock() + '\n\n';
+  }
+
   function systemPrompt(opts) {
     opts = opts || {};
     var subject = App.state.settings.subject;
@@ -240,7 +258,7 @@
     if (opts.opening) {
       extra = ' This is the opening turn. Put the lesson plan on the board: a heading, the core picture, and the first relation or diagram. Keep it to three blocks.';
     }
-    return base + mode + extra + boardContext() + '\n\n' + schemaText();
+    return base + mode + extra + materialDirective(opts) + boardContext() + '\n\n' + schemaText();
   }
 
   // -------------------------------------------------------------- demo lessons
@@ -830,15 +848,21 @@
   // ------------------------------------------------------------------ turns
   function buildContents(image) {
     var out = [];
+    var mats = window.Materials && typeof window.Materials.images === 'function' ? window.Materials.images() : [];
+    var lastMsg = state.messages[state.messages.length - 1];
     state.messages.slice(-16).forEach(function (m) {
       if (m.error) return;
       var role = m.role === 'user' ? 'user' : 'model';
       var text = m.text || '';
-      if (!text && !image) return;
+      var isLast = m === lastMsg && role === 'user';
+      if (!text && !image && !(isLast && mats.length)) return;
       var parts = [];
       if (text) parts.push({ text: text });
-      if (image && m === state.messages[state.messages.length - 1]) {
-        parts.push({ inlineData: { mimeType: image.mime, data: image.data } });
+      if (isLast) {
+        if (image) parts.push({ inlineData: { mimeType: image.mime, data: image.data } });
+        mats.forEach(function (img) {
+          parts.push({ inlineData: { mimeType: img.mime, data: img.data } });
+        });
       }
       if (parts.length) out.push({ role: role, parts: parts });
     });
@@ -905,6 +929,9 @@
     if (state.busy) return;
     if (!value && !opts.image) return;
     if (!value) value = 'I have attached a photo of my working.';
+    if (demoActive() && window.Materials && typeof window.Materials.hasActive === 'function' && window.Materials.hasActive()) {
+      App.toast('Offline preview ignores uploaded files. Save a Gemini key to teach from them.', 'warn');
+    }
 
     if (els.input) {
       els.input.value = '';
@@ -1351,6 +1378,7 @@
     init: init,
     testConnection: testConnection,
     beginLesson: beginLesson,
+    runTurn: runTurn,
     MODELS: MODELS,
     state: state
   };

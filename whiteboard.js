@@ -369,7 +369,7 @@
   }
 
   function updateStepLabel() {
-    if (els.stepLabel) els.stepLabel.textContent = 'STEP ' + state.groups.length;
+    if (els.stepLabel) els.stepLabel.textContent = 'STEP ' + (els.sheet ? els.sheet.querySelectorAll('.board-card').length : 0);
     if (els.progress) {
       var total = 0;
       state.groups.forEach(function (g) { total += (g.actions || []).length; });
@@ -511,22 +511,40 @@
   }
 
   // ---------------------------------------------------------------- replay
+  function replayCards() {
+    if (!els.sheet) return [];
+    return Array.prototype.slice.call(els.sheet.querySelectorAll('.board-card'));
+  }
+
   function renderReplay() {
     if (!state.replay) return;
+    var cards = replayCards();
+    var total = cards.length;
+    if (!total) return;
+    state.replay.i = clamp(state.replay.i, 0, total - 1);
     var i = state.replay.i;
-    Array.prototype.forEach.call(els.sheet.querySelectorAll('.board-group'), function (wrap, idx) {
-      wrap.hidden = idx > i;
+
+    // Every card is a step, so a group of three cards replays as 1 / 3, 2 / 3, 3 / 3.
+    Array.prototype.forEach.call(els.sheet.querySelectorAll('.board-group'), function (wrap) {
+      wrap.hidden = false;
     });
+    cards.forEach(function (card, idx) {
+      card.hidden = idx > i;
+      card.classList.toggle('is-active', idx === i);
+      if (idx <= i) card.classList.remove('is-pending');
+    });
+    state.active = cards[i] || null;
+
     if (els.replayLabel) {
-      els.replayLabel.textContent = 'STEP ' + (i + 1) + ' / ' + state.groups.length;
+      els.replayLabel.textContent = 'STEP ' + (i + 1) + ' / ' + total;
     }
     if (els.replayPrev) els.replayPrev.disabled = i <= 0;
-    if (els.replayNext) els.replayNext.disabled = i >= state.groups.length - 1;
-    var active = els.sheet.querySelectorAll('.board-group')[i];
+    if (els.replayNext) els.replayNext.disabled = i >= total - 1;
+    var active = cards[i];
     if (active && els.stage) {
       els.stage.scrollTo({ top: Math.max(0, active.offsetTop - 12), behavior: 'smooth' });
     }
-    setStatus('REPLAY · STEP ' + (i + 1));
+    setStatus('REPLAY · STEP ' + (i + 1) + ' / ' + total);
   }
 
   function startReplay() {
@@ -540,7 +558,9 @@
 
   function stepReplay(delta) {
     if (!state.replay) return;
-    state.replay.i = clamp(state.replay.i + delta, 0, state.groups.length - 1);
+    var total = replayCards().length;
+    if (!total) return;
+    state.replay.i = clamp(state.replay.i + delta, 0, total - 1);
     renderReplay();
   }
 
@@ -550,6 +570,10 @@
     Array.prototype.forEach.call(els.sheet.querySelectorAll('.board-group'), function (wrap) {
       wrap.hidden = false;
     });
+    Array.prototype.forEach.call(els.sheet.querySelectorAll('.board-card'), function (card) {
+      card.hidden = false;
+    });
+    focusLast();
     setStatus('BOARD READY');
     updateStepLabel();
   }

@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Focus Air — Study Flight Deck</title>
+  <meta name="description" content="A Socratic AI tutor, an aviation focus timer and marathon study rooms in one distraction-free workspace." />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='1.5'%3E%3Cpath d='M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <button class="icon-btn rail-toggle" id="railToggle" title="Collapse navigation" aria-label="Collapse navigation">
+        <i data-lucide="panel-left"></i>
+      </button>
+      <div class="brand">
+        <span class="brand-mark">FA</span>
+        <span class="brand-text">
+          <span class="brand-name">FOCUS AIR</span>
+          <span class="brand-sub">Study Flight Deck</span>
+        </span>
+      </div>
+      <span class="topbar-divider" aria-hidden="true"></span>
+      <button class="subject-chip" id="subjectChip" title="Change subject tag">
+        <i data-lucide="tag"></i>
+        <span id="subjectChipText">Physics · Rotational Motion</span>
+      </button>
+      <div class="topbar-spacer"></div>
+      <button class="btn ghost sm" id="telemetryToggle" title="Toggle telemetry panel">
+        <i data-lucide="panel-right"></i>
+        <span class="hide-sm">Telemetry</span>
+      </button>
+      <button class="btn sm" id="apiBtn">
+        <i data-lucide="key-round"></i>
+        API key
+      </button>
+    </header>
+
+    <div class="hud" id="hud" hidden>
+      <div class="hud-left">
+        <span class="status-dot live"></span>
+        <span class="mono hud-route" id="hudRoute">DEL → JAI</span>
+        <span class="hud-phase mono" id="hudPhase">IN FLIGHT</span>
+      </div>
+      <div class="hud-track" aria-hidden="true"><span id="hudBar"></span></div>
+      <div class="hud-right">
+        <span class="mono hud-time" id="hudTime">25:00</span>
+        <button class="icon-btn" id="hudPause" title="Pause flight" aria-label="Pause flight"><i data-lucide="pause"></i></button>
+        <button class="icon-btn" id="hudOpen" title="Open flight deck" aria-label="Open flight deck"><i data-lucide="maximize-2"></i></button>
+        <button class="icon-btn danger" id="hudStop" title="Abort flight" aria-label="Abort flight"><i data-lucide="square"></i></button>
+      </div>
+    </div>
+
+    <div class="body">
+      <aside class="rail" id="rail">
+        <nav class="rail-nav" aria-label="Modules">
+          <button class="rail-btn is-active" data-nav="deck" title="Flight Deck">
+            <i data-lucide="plane"></i><span>Flight Deck</span>
+          </button>
+          <button class="rail-btn" data-nav="tutor" title="AI Tutor">
+            <i data-lucide="pen-line"></i><span>AI Whiteboard</span>
+          </button>
+          <button class="rail-btn" data-nav="rooms" title="Focus Rooms">
+            <i data-lucide="users"></i><span>Focus Rooms</span>
+          </button>
+          <button class="rail-btn" data-nav="log" title="Flight Logbook">
+            <i data-lucide="notebook-text"></i><span>Flight Logbook</span>
+          </button>
+        </nav>
+        <div class="rail-foot">
+          <button class="rail-toggle-row" id="pomodoroToggle" aria-pressed="false">
+            <span class="rail-row-label"><i data-lucide="coffee"></i><span>Pomodoro</span></span>
+            <span class="switch-mini" aria-hidden="true"><span></span></span>
+          </button>
+          <div class="theme-switch" role="group" aria-label="Theme">
+            <button class="theme-btn is-active" data-theme-set="light" title="Light">
+              <i data-lucide="sun"></i><span class="rail-row-label-text">Light</span>
+            </button>
+            <button class="theme-btn" data-theme-set="dark" title="Dark">
+              <i data-lucide="moon"></i><span class="rail-row-label-text">Dark</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="canvas" id="canvas">
+        <!-- FLIGHT DECK -->
+        <section class="view is-active" id="view-deck">
+          <header class="view-head">
+            <div>
+              <p class="eyebrow">Flight Deck</p>
+              <h1>Book a study flight</h1>
+              <p class="lead">A real route with a real block time. The clock only runs while you stay in the cockpit.</p>
+            </div>
+            <div class="head-clock mono" id="deckClock">--:--</div>
+          </header>
+
+          <div class="deck-grid" id="deckGrid">
+            <div class="card booking" id="bookingCard">
+              <div class="card-head">
+                <h2>Flight plan</h2>
+                <span class="tag mono" id="routeTag">AUTO ROUTE</span>
+              </div>
+
+              <div class="field">
+                <label class="label">Block time</label>
+                <div class="chips" id="durationChips"></div>
+              </div>
+
+              <div class="field">
+                <label class="label" for="subjectInput">Subject gate</label>
+                <input id="subjectInput" class="input" type="text" maxlength="48" placeholder="Physics · Rotational Motion" />
+              </div>
+
+              <div class="field two-col">
+                <div>
+                  <label class="label">Routing</label>
+                  <button class="btn wide" id="routePickerBtn">
+                    <span id="routePickerLabel">Auto-assign route</span>
+                    <i data-lucide="chevron-down"></i>
+                  </button>
+                </div>
+                <div>
+                  <label class="label">Pomodoro layovers</label>
+                  <div class="segment" id="layoverSeg" role="group" aria-label="Layover length">
+                    <button data-layover="off">Off</button>
+                    <button data-layover="short">5m</button>
+                    <button data-layover="long">15m</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="switch-row" for="strictToggle">
+                  <span class="switch-copy">
+                    <strong>Strict cockpit focus</strong>
+                    <small>Leaving the tab mid-flight raises a turbulence warning and marks the flight diverted after 10 seconds.</small>
+                  </span>
+                  <input type="checkbox" id="strictToggle" class="checkbox" />
+                </label>
+              </div>
+
+              <div class="booking-actions">
+                <button class="btn primary" id="startFlightBtn">
+                  <i data-lucide="plane-takeoff"></i>
+                  <span>Start flight</span>
+                </button>
+              </div>
+              <p class="hint mono" id="planHint">DEL → JAI · 25 min · 232 km</p>
+            </div>
+
+            <div id="passHost" aria-live="polite"></div>
+          </div>
+
+          <div class="card flight-card" id="flightCard" hidden>
+            <div class="card-head">
+              <h2>Live flight</h2>
+              <div class="head-tools">
+                <span class="pill live"><span class="status-dot live"></span><span id="phaseLabel">In flight</span></span>
+                <span class="mono muted" id="flightNoLabel">FA 2184</span>
+              </div>
+            </div>
+            <div class="map-wrap" id="mapWrap">
+              <canvas id="flightMap"></canvas>
+              <div class="map-top mono">
+                <span id="mapOrigin">DEL</span>
+                <span id="mapRouteLine">DEL ——— JAI</span>
+                <span id="mapDest">JAI</span>
+              </div>
+              <div class="map-caption mono" id="mapCaption">Great-circle track · 232 km</div>
+            </div>
+            <div class="telemetry-grid">
+              <div class="tele"><span>Altitude</span><strong class="mono" id="telAlt">--</strong></div>
+              <div class="tele"><span>Ground speed</span><strong class="mono" id="telGs">--</strong></div>
+              <div class="tele"><span>Dist remaining</span><strong class="mono" id="telRemaining">--</strong></div>
+              <div class="tele"><span>ETA</span><strong class="mono" id="telEta">--</strong></div>
+              <div class="tele"><span>Flown</span><strong class="mono" id="telFlown">--</strong></div>
+              <div class="tele"><span>Leg</span><strong class="mono" id="telLeg">--</strong></div>
+            </div>
+            <div class="flight-actions">
+              <button class="btn" id="pauseBtn"><i data-lucide="pause"></i><span>Pause</span></button>
+              <button class="btn ghost danger" id="landBtn"><i data-lucide="plane-landing"></i><span>Abort flight</span></button>
+              <span class="mono muted flight-note" id="legNote"></span>
+            </div>
+          </div>
+
+          <div id="completionHost"></div>
+        </section>
+
+        <!-- AI WHITEBOARD -->
+        <section class="view" id="view-tutor">
+          <header class="view-head">
+            <div>
+              <p class="eyebrow">AI Whiteboard</p>
+              <h1>Watch the idea get built</h1>
+              <p class="lead">The tutor draws every step as it speaks, then stops and asks you to take the next one.</p>
+            </div>
+            <div class="head-tools">
+              <span class="tag mono" id="modelBadge">gemini-3.8-flash</span>
+              <button class="btn ghost sm" id="demoToggle" title="Toggle offline preview"><i data-lucide="wifi-off"></i><span>Demo</span></button>
+              <button class="btn ghost sm" id="newSessionBtn"><i data-lucide="rotate-ccw"></i><span>New lesson</span></button>
+            </div>
+          </header>
+
+          <div class="mode-tabs" id="modeTabs" role="tablist" aria-label="Lesson mode">
+            <button class="mode-tab is-active" data-mode="topic" role="tab" aria-selected="true">
+              <strong>Topic</strong>
+              <small>Build it from zero, analogy first</small>
+            </button>
+            <button class="mode-tab" data-mode="homework" role="tab" aria-selected="false">
+              <strong>Homework</strong>
+              <small>One hint at a time, never the answer</small>
+            </button>
+            <button class="mode-tab" data-mode="exam" role="tab" aria-selected="false">
+              <strong>Exam Prep</strong>
+              <small>High-yield triage for tonight</small>
+            </button>
+          </div>
+
+          <details class="card key-card" id="keyCard" hidden>
+            <summary class="key-summary">
+              <i data-lucide="key-round"></i>
+              <span class="key-summary-copy"><strong>Demo lesson active.</strong> Add a free Gemini key for real tutoring on your own material.</span>
+              <span class="mono key-summary-action">Set up</span>
+            </summary>
+            <div class="key-body">
+              <div class="key-card-head">
+                <div>
+                  <h3>Connect a free Gemini key</h3>
+                  <p>Your key stays in this browser's localStorage and is sent only to Google's API. Nothing else is charged.</p>
+                </div>
+                <button class="icon-btn" id="keyCardClose" aria-label="Dismiss setup card"><i data-lucide="x"></i></button>
+              </div>
+              <ol class="key-steps">
+                <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">aistudio.google.com/apikey</a> and create a free API key.</li>
+                <li>Paste it below. It is saved as <code class="mono">gemini_api_key</code> in this browser only.</li>
+                <li>Run <em>Test connection</em>, or explore the whiteboard with the offline lesson.</li>
+              </ol>
+              <div class="key-row">
+                <input class="input mono" id="keyCardInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza..." aria-label="Gemini API key" />
+                <button class="btn" id="keyCardTest"><i data-lucide="plug-zap"></i><span>Test connection</span></button>
+                <button class="btn primary" id="keyCardSave">Save key</button>
+              </div>
+              <div class="key-row key-row-foot">
+                <span class="mono muted" id="keyCardStatus">No key saved — demo mode active.</span>
+                <button class="btn ghost sm" id="keyCardDemo"><i data-lucide="wifi-off"></i><span>Offline preview</span></button>
+              </div>
+
+            </div>
+          </details>
+
+          <div class="studio">
+            <section class="board-shell" aria-label="Whiteboard">
+              <div class="board-bar">
+                <div class="board-bar-title">
+                  <i data-lucide="pen-line"></i>
+                  <span>Whiteboard</span>
+                  <span class="mono board-step" id="boardStepLabel">STEP 0</span>
+                </div>
+                <div class="board-tools">
+                  <button class="icon-btn" id="voiceToggle" title="Narration on" aria-label="Toggle narration"><i data-lucide="volume-2"></i></button>
+                  <button class="btn ghost xs mono" id="voiceRate" title="Narration speed">1.0x</button>
+                  <span class="tool-sep" aria-hidden="true"></span>
+                  <button class="btn ghost xs" id="replayBtn" title="Replay lesson steps"><i data-lucide="history"></i><span class="hide-sm">Replay</span></button>
+                  <span class="tool-sep" aria-hidden="true"></span>
+                  <button class="icon-btn" id="zoomOut" title="Zoom out" aria-label="Zoom out"><i data-lucide="zoom-out"></i></button>
+                  <span class="mono board-zoom" id="boardZoom">100%</span>
+                  <button class="icon-btn" id="zoomIn" title="Zoom in" aria-label="Zoom in"><i data-lucide="zoom-in"></i></button>
+                  <button class="icon-btn" id="boardClear" title="Clear board" aria-label="Clear board"><i data-lucide="eraser"></i></button>
+                </div>
+              </div>
+              <div class="board-stage" id="boardStage">
+                <div class="board-sheet" id="boardSheet"></div>
+                <div class="board-empty" id="boardEmpty">
+                  <span class="pill"><i data-lucide="square-pen"></i>Empty board</span>
+                  <h2>The tutor draws as it talks.</h2>
+                  <p>Each step lands here as a card: an equation with the reason underneath, a plotted graph, a force diagram or a table. Then it stops and asks you a question.</p>
+                  <div class="board-empty-actions">
+                    <button class="btn primary" id="beginLessonBtn"><i data-lucide="play"></i><span>Begin lesson</span></button>
+                    <button class="btn ghost" data-check-work><i data-lucide="scan-line"></i><span>Check my working</span></button>
+                  </div>
+                  <p class="mono board-empty-note">Subject: <span id="boardSubject">Physics · Rotational Motion</span></p>
+                </div>
+              </div>
+              <div class="board-foot">
+                <div class="board-track" aria-hidden="true"><span id="boardBar"></span></div>
+                <span class="mono" id="boardStatus">BOARD READY</span>
+              </div>
+              <div class="replay-bar" id="replayBar" hidden>
+                <button class="icon-btn" id="replayPrev" title="Previous step" aria-label="Previous step"><i data-lucide="chevron-left"></i></button>
+                <span class="mono" id="replayLabel">STEP 1 / 1</span>
+                <button class="icon-btn" id="replayNext" title="Next step" aria-label="Next step"><i data-lucide="chevron-right"></i></button>
+                <button class="btn ghost xs" id="replayExit">Exit replay</button>
+              </div>
+            </section>
+
+            <aside class="tutor-side">
+              <div class="tutor-thead">
+                <div class="tutor-thead-left">
+                  <span class="tag mono" id="tutorSubject">Physics · Rotational Motion</span>
+                  <span class="mono muted" id="connState">Demo offline</span>
+                </div>
+                <button class="icon-btn" data-check-work title="Check my working" aria-label="Check my working"><i data-lucide="scan-line"></i></button>
+              </div>
+              <div class="chat" id="chatLog" aria-live="polite"></div>
+              <div class="interrupt-bar">
+                <button class="btn ghost sm" id="waitWhyBtn"><i data-lucide="circle-help"></i><span>Wait, why?</span></button>
+                <button class="btn ghost sm" data-check-work><i data-lucide="image"></i><span>Photo of my work</span></button>
+              </div>
+              <div class="composer">
+                <button class="icon-btn" id="micBtn" title="Dictate a question" aria-label="Dictate a question"><i data-lucide="mic"></i></button>
+                <textarea id="chatInput" rows="1" placeholder="Ask a doubt, or answer the checkpoint…" aria-label="Message the tutor"></textarea>
+                <button class="btn primary icon-only" id="sendBtn" title="Send" aria-label="Send"><i data-lucide="arrow-up"></i></button>
+              </div>
+              <p class="composer-note">Enter sends · Shift + Enter adds a line · Wait, why? re-explains the live step</p>
+            </aside>
+          </div>
+        </section>
+
+        <!-- FOCUS ROOMS -->
+        <section class="view" id="view-rooms">
+          <header class="view-head">
+            <div>
+              <p class="eyebrow">Focus Rooms</p>
+              <h1>Study in company</h1>
+              <p class="lead">Live peer timers, subject tags and a marathon board that keeps the 40-hour week honest.</p>
+            </div>
+            <div class="head-tools">
+              <span class="tag mono" id="roomMeta">4 rooms live</span>
+            </div>
+          </header>
+
+          <div class="room-tabs" id="roomTabs" role="tablist" aria-label="Rooms"></div>
+
+          <div class="rooms-grid">
+            <div class="card">
+              <div class="card-head">
+                <h2 id="roomTitle">Live room</h2>
+                <span class="tag mono" id="roomCount">0 studying</span>
+              </div>
+              <div class="peer-grid" id="peerGrid"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Marathon board</h2>
+                <div class="segment" id="boardSeg" role="group" aria-label="Board range">
+                  <button data-board="today" class="is-active">Today</button>
+                  <button data-board="week">Weekly</button>
+                </div>
+              </div>
+              <div id="boardTable" class="board-table"></div>
+              <p class="board-foot mono" id="boardFoot">Ranked by focused minutes today · updated live</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- LOGBOOK -->
+        <section class="view" id="view-log">
+          <header class="view-head">
+            <div>
+              <p class="eyebrow">Flight Logbook</p>
+              <h1>Every leg, stamped</h1>
+              <p class="lead">Completed flights are stored in this browser with route, distance and subject.</p>
+            </div>
+            <div class="head-tools">
+              <span class="tag mono" id="logMeta">0 flights</span>
+            </div>
+          </header>
+          <div class="log-stats" id="logStats"></div>
+          <div class="card">
+            <div class="card-head">
+              <h2>Stamped flights</h2>
+              <span class="mono muted">localStorage · newest first</span>
+            </div>
+            <div id="logTable"></div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="telemetry" id="telemetry">
+        <div class="tel-card">
+          <div class="tel-head"><span>Session stats</span><i data-lucide="activity"></i></div>
+          <div class="stat-grid" id="statGrid"></div>
+        </div>
+        <div class="tel-card">
+          <div class="tel-head"><span>Live peers</span><a class="link mono" href="#" data-nav="rooms">OPEN ROOMS</a></div>
+          <div id="sidePeers" class="side-peers"></div>
+        </div>
+        <div class="tel-card">
+          <div class="tel-head"><span>Marathon board</span><span class="mono muted" id="sideBoardRange">TODAY</span></div>
+          <div id="sideBoard" class="side-board"></div>
+        </div>
+        <div class="tel-card tel-note">
+          <div class="tel-head"><span>Active aircraft</span><i data-lucide="gauge"></i></div>
+          <div class="side-flight" id="sideFlight">
+            <p class="mono muted">No flight in progress.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="overlay" id="workOverlay" hidden>
+    <div class="modal work-modal">
+      <div class="modal-head">
+        <div>
+          <h2>Check my working</h2>
+          <p>Photograph the page or paste your lines. The tutor marks the first line that breaks and draws the correction on the board.</p>
+        </div>
+        <button class="icon-btn" id="workClose" aria-label="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="file" id="workFile" accept="image/*" hidden />
+        <button class="work-drop" id="workDrop" type="button">
+          <i data-lucide="image-up"></i>
+          <span id="workDropLabel">Choose a photo of your handwritten work</span>
+          <small class="mono">JPG or PNG · downscaled before upload</small>
+        </button>
+        <img id="workPreview" alt="Your uploaded working" hidden />
+        <label class="label" for="workText">…or paste your steps</label>
+        <textarea id="workText" class="work-text" rows="5" placeholder="v = u + at&#10;0 = 40 + a(6)&#10;a = 6.7 rad s^-2"></textarea>
+      </div>
+      <div class="modal-foot">
+        <span class="mono" id="workStatus">Nothing attached yet.</span>
+        <div class="head-tools">
+          <button class="btn ghost" id="workCancel">Cancel</button>
+          <button class="btn primary" id="workSubmit"><i data-lucide="scan-line"></i><span>Diagnose</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <div class="overlay" id="turbulence" hidden>
+    <div class="turb-card">
+      <span class="pill warn"><i data-lucide="wind"></i>Turbulence</span>
+      <h2>Return to cockpit</h2>
+      <p>You left the cockpit mid-flight. Dismiss this warning within <strong class="mono" id="turbCount">10</strong> seconds or this leg is logged as diverted.</p>
+      <div class="turb-bar"><span id="turbBar"></span></div>
+      <button class="btn primary" id="turbReturn">Return to cockpit</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.451.0/dist/umd/lucide.js"></script>
+  <script src="world.js"></script>
+  <script src="airports.js"></script>
+  <script src="app.js"></script>
+  <script src="whiteboard.js"></script>
+  <script src="rooms.js"></script>
+  <script src="tutor.js"></script>
+  <script>
+    App.init();
+    Whiteboard.init();
+    Rooms.init();
+    Tutor.init();
+  </script>
+</body>
+</html>

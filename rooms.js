@@ -7,72 +7,23 @@
   var ROOMS = [
     {
       id: 'grade', name: 'Grade 11/12 Finals', tag: 'BOARD EXAMS',
-      peers: [
-        { name: 'Aarav M.', subject: 'Physics · Rotation', status: 'flight', base: 2760, week: 38.4, streak: 41 },
-        { name: 'Diya S.', subject: 'Chemistry · Thermo', status: 'tutor', base: 1180, week: 34.2, streak: 23 },
-        { name: 'Rohan K.', subject: 'Math · Integrals', status: 'flight', base: 3240, week: 40.8, streak: 57 },
-        { name: 'Ishita P.', subject: 'Biology · Genetics', status: 'break', base: 840, week: 31.6, streak: 18 },
-        { name: 'Kabir N.', subject: 'Physics · Optics', status: 'flight', base: 1980, week: 36.9, streak: 34 },
-        { name: 'Meera V.', subject: 'English · Prose', status: 'flight', base: 720, week: 28.4, streak: 12 },
-        { name: 'Arjun T.', subject: 'Math · Probability', status: 'tutor', base: 2340, week: 39.2, streak: 46 },
-        { name: 'Sana R.', subject: 'Chemistry · Organic', status: 'flight', base: 1520, week: 33.5, streak: 27 }
-      ]
+      peers: []
     },
     {
       id: 'jee', name: 'JEE & NEET Crunch', tag: 'ENTRANCE',
-      peers: [
-        { name: 'Aditya B.', subject: 'Physics · Rotation', status: 'flight', base: 4380, week: 42.6, streak: 88 },
-        { name: 'Nikhil J.', subject: 'Math · Complex Numbers', status: 'flight', base: 2820, week: 40.1, streak: 62 },
-        { name: 'Priya D.', subject: 'Biology · Human Physiology', status: 'tutor', base: 1560, week: 37.4, streak: 45 },
-        { name: 'Tanvi G.', subject: 'Chemistry · Bonding', status: 'flight', base: 2100, week: 39.8, streak: 71 },
-        { name: 'Vikram L.', subject: 'Physics · Electromagnetism', status: 'break', base: 900, week: 35.2, streak: 29 },
-        { name: 'Ananya C.', subject: 'Math · Coordinate Geometry', status: 'flight', base: 3420, week: 41.9, streak: 80 },
-        { name: 'Rahul H.', subject: 'Physics · Modern Physics', status: 'flight', base: 1740, week: 36.4, streak: 38 },
-        { name: 'Sneha K.', subject: 'Biology · Ecology', status: 'tutor', base: 1260, week: 34.8, streak: 31 }
-      ]
+      peers: []
     },
     {
       id: 'cram', name: 'Late Night Cram', tag: '01:00 LOCAL',
-      peers: [
-        { name: 'Farhan A.', subject: 'CS · Operating Systems', status: 'flight', base: 5100, week: 38.9, streak: 52 },
-        { name: 'Leela N.', subject: 'Math · Linear Algebra', status: 'flight', base: 2460, week: 35.5, streak: 24 },
-        { name: 'Yash P.', subject: 'Physics · Waves', status: 'break', base: 1320, week: 32.8, streak: 19 },
-        { name: 'Tara S.', subject: 'Chemistry · Kinetics', status: 'flight', base: 2940, week: 37.1, streak: 40 },
-        { name: 'Manav R.', subject: 'CS · DBMS', status: 'tutor', base: 1740, week: 33.9, streak: 22 },
-        { name: 'Riya B.', subject: 'Biology · Cell Biology', status: 'flight', base: 2160, week: 36.2, streak: 33 },
-        { name: 'Omar Z.', subject: 'Math · Differential Equations', status: 'flight', base: 3660, week: 39.6, streak: 58 }
-      ]
+      peers: []
     },
     {
       id: 'cs', name: 'CS & Coding', tag: 'DEV MODE',
-      peers: [
-        { name: 'Neel S.', subject: 'CS · Python', status: 'flight', base: 3960, week: 41.2, streak: 66 },
-        { name: 'Anika D.', subject: 'CS · Data Structures', status: 'flight', base: 2580, week: 38.6, streak: 44 },
-        { name: 'Harsh V.', subject: 'CS · System Design', status: 'tutor', base: 1440, week: 35.9, streak: 30 },
-        { name: 'Pooja M.', subject: 'CS · Algorithms', status: 'flight', base: 3180, week: 40.4, streak: 51 },
-        { name: 'Karan F.', subject: 'CS · JavaScript', status: 'break', base: 780, week: 31.4, streak: 17 },
-        { name: 'Zoya I.', subject: 'CS · Machine Learning', status: 'flight', base: 2280, week: 37.8, streak: 36 },
-        { name: 'Dev T.', subject: 'CS · SQL', status: 'flight', base: 1620, week: 34.1, streak: 21 }
-      ]
+      peers: []
     }
   ];
 
-  var BOARD_USERS = [
-    { name: 'Aditya B.', subject: 'Physics', today: 486, week: 42.6, streak: 88 },
-    { name: 'Aarav M.', subject: 'Math', today: 452, week: 41.9, streak: 64 },
-    { name: 'Ananya C.', subject: 'Chemistry', today: 431, week: 41.1, streak: 80 },
-    { name: 'Neel S.', subject: 'CS', today: 402, week: 40.7, streak: 66 },
-    { name: 'Tanvi G.', subject: 'Biology', today: 388, week: 39.8, streak: 71 },
-    { name: 'Rohan K.', subject: 'Physics', today: 364, week: 40.8, streak: 57 },
-    { name: 'Arjun T.', subject: 'Math', today: 342, week: 39.2, streak: 46 },
-    { name: 'Omar Z.', subject: 'CS', today: 318, week: 39.6, streak: 58 },
-    { name: 'Pooja M.', subject: 'CS', today: 296, week: 38.4, streak: 51 },
-    { name: 'Diya S.', subject: 'Chemistry', today: 274, week: 36.2, streak: 23 },
-    { name: 'Kabir N.', subject: 'Physics', today: 251, week: 36.9, streak: 34 },
-    { name: 'Riya B.', subject: 'Biology', today: 208, week: 35.4, streak: 33 },
-    { name: 'Yash P.', subject: 'Physics', today: 176, week: 33.8, streak: 19 },
-    { name: 'Meera V.', subject: 'English', today: 132, week: 28.6, streak: 12 }
-  ];
+  var BOARD_USERS = [];
 
   var STATUS_LABEL = { flight: 'In flight', break: 'Layover break', tutor: 'Tutor session' };
   var STATUS_CLASS = { flight: 'is-flight', break: 'is-break', tutor: 'is-tutor' };
@@ -137,7 +88,7 @@
         var studying = r.peers.filter(function (p) { return p.status !== 'break'; }).length;
         return '<button class="room-tab' + (r.id === state.roomId ? ' is-active' : '') + '" data-room="' + r.id + '" role="tab" aria-selected="' + (r.id === state.roomId) + '">' +
           '<strong>' + esc(r.name) + '</strong>' +
-          '<small>' + esc(r.tag) + ' · ' + studying + ' active</small>' +
+          '<small>' + esc(r.tag) + ' · ' + (studying ? studying + ' active' : 'empty') + '</small>' +
         '</button>';
       }).join('');
     }
@@ -146,15 +97,24 @@
     var title = document.getElementById('roomTitle');
     if (title) title.textContent = room.name;
     var count = document.getElementById('roomCount');
-    if (count) count.textContent = room.peers.filter(function (p) { return p.status !== 'break'; }).length + ' studying';
+    var studyingCount = room.peers.filter(function (p) { return p.status !== 'break'; }).length;
+    if (count) count.textContent = studyingCount ? studyingCount + ' studying' : 'no one studying';
     var meta = document.getElementById('roomMeta');
-    if (meta) meta.textContent = ROOMS.length + ' rooms live';
+    if (meta) meta.textContent = ROOMS.length + ' rooms open';
 
     var grid = document.getElementById('peerGrid');
-    if (grid) grid.innerHTML = room.peers.map(function (p) { return peerHTML(p, false); }).join('');
+    if (grid) {
+      grid.innerHTML = room.peers.length
+        ? room.peers.map(function (p) { return peerHTML(p, false); }).join('')
+        : '<p class="mono muted room-empty">This room is empty. No other students are joined, so your timer is the only one running.</p>';
+    }
 
     var side = document.getElementById('sidePeers');
-    if (side) side.innerHTML = room.peers.slice(0, 4).map(function (p) { return peerHTML(p, true); }).join('');
+    if (side) {
+      side.innerHTML = room.peers.length
+        ? room.peers.slice(0, 4).map(function (p) { return peerHTML(p, true); }).join('')
+        : '<p class="mono muted side-empty">Room empty</p>';
+    }
 
     if (App) App.icons();
   }

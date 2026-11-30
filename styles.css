@@ -1499,3 +1499,13 @@ a.btn { text-decoration: none; }
 }
 .rail-legal a { color: var(--muted); text-decoration: none; }
 .rail-legal a:hover { color: var(--ink); }
+
+.room-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 10px 2px;
+  font-size: 12px;
+  line-height: 1.6;
+  max-width: 46ch;
+}
+.side-empty { margin: 0; padding: 4px 2px; font-size: 11px; }

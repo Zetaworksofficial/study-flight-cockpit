@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign up — Focus Air</title>
+  <meta name="description" content="Create a Focus Air account with Google or Apple, or keep studying as a guest. Every account has guest status with no admin access." />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='1.5'%3E%3Cpath d='M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="pages.css" />
+</head>
+<body>
+  <header class="page-bar">
+    <a class="brand-link" href="index.html">
+      <span class="brand-mark">FA</span>
+      <span>FOCUS AIR</span>
+    </a>
+    <nav>
+      <a href="index.html">Flight deck</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <section class="auth-card" id="authCard">
+      <p class="eyebrow">Optional account</p>
+      <h1>Sign up for Focus Air</h1>
+      <p>An account keeps a name and email on this device so the flight deck can greet you. Studying works exactly the same without one.</p>
+
+      <div class="badge-row">
+        <span class="badge">Guest status</span>
+        <span class="badge">No admin access</span>
+        <span class="badge">Nothing uploaded</span>
+      </div>
+
+      <div class="provider-list" id="providerList">
+        <button class="provider-btn" id="googleBtn" type="button">
+          <svg width="18" height="18" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M44.5 20H24v8.5h11.8C34.7 33.4 30.1 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l6.4-6.4C34.5 5.1 29.6 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21c10.5 0 20-7.6 20-21 0-1.4-.2-2.7-.5-4z"/></svg>
+          <span class="provider-text">Continue with Google</span>
+          <span class="provider-tag">Primary</span>
+        </button>
+        <button class="provider-btn" id="appleBtn" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.7c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.5-.1-2.8.8-3.5.8-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.3 2.9 2.3 1.2 0 1.6-.7 3-.7 1.4 0 1.8.7 3 .7 1.2 0 2-1.1 2.8-2.2.9-1.3 1.3-2.6 1.3-2.7-.1 0-2.5-1-2.5-3.7zM14.2 5.5c.6-.8 1.1-1.9 1-3-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.5z"/></svg>
+          <span class="provider-text">Continue with Apple</span>
+          <span class="provider-tag">Primary</span>
+        </button>
+      </div>
+
+      <p class="auth-status" id="authStatus" role="status" aria-live="polite"></p>
+
+      <div class="divider">or</div>
+
+      <button class="link-btn" id="guestBtn" type="button">Continue as guest</button>
+
+      <p class="consent">
+        Signing in is optional. By creating an account you agree to the
+        <a href="terms.html">Terms and Conditions</a> and the
+        <a href="privacy.html">Privacy Policy</a>. Every account is a guest
+        account: there is no administrator role, no billing role and no access
+        to anyone else's data.
+      </p>
+    </section>
+
+    <section class="auth-card" id="signedInCard" hidden>
+      <p class="eyebrow">Session active</p>
+      <h1 id="signedInTitle">You are signed in</h1>
+      <p id="signedInBody"></p>
+      <p class="small mono" id="signedInMeta"></p>
+      <div class="actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+        <a class="btn-solid" href="index.html">Open flight deck</a>
+        <button class="btn-outline" id="signOutBtn" type="button">Sign out</button>
+      </div>
+      <p class="auth-status" id="signedInStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <div class="note">
+      <strong>How this stays safe.</strong> Your Gemini API key and study files
+      never touch a Focus Air server, because there is no Focus Air server. They
+      live in this browser's own storage and requests go straight from your
+      browser to Google. Sign-in only adds a label to this device.
+    </div>
+  </main>
+
+  <footer class="page-foot">
+    <span>Focus Air</span>
+    <a href="index.html">Flight deck</a>
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="terms.html">Terms and Conditions</a>
+  </footer>
+
+  <script src="auth-config.js"></script>
+  <script src="auth.js"></script>
+  <script src="signup.js"></script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — Focus Air</title>
+  <meta name="description" content="How Focus Air handles your API key, study files, local storage and optional Google or Apple sign-in." />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111827' stroke-width='1.5'%3E%3Cpath d='M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="pages.css" />
+</head>
+<body>
+  <header class="page-bar">
+    <a class="brand-link" href="index.html">
+      <span class="brand-mark">FA</span>
+      <span>FOCUS AIR</span>
+    </a>
+    <nav>
+      <a href="index.html">Flight deck</a>
+      <a href="signup.html">Sign up</a>
+      <a href="terms.html">Terms</a>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <p class="eyebrow">Legal · Privacy</p>
+    <h1>Privacy Policy</h1>
+    <p class="small muted">Last updated: 30 November 2026</p>
+
+    <div class="note">
+      <strong>The short version.</strong> Focus Air has no backend. Your API key,
+      study documents, whiteboard, chat and logbook stay in your own browser.
+      The only outbound request the app makes on your behalf is to Google's
+      Gemini API, using the key you supplied. Signing in is optional, and
+      accounts are guest accounts with no admin access.
+    </div>
+
+    <h2>1. Who this policy covers</h2>
+    <p>
+      This policy explains what the Focus Air web application ("Focus Air", "the
+      app", "we") does with information when you use it. It applies to the app
+      served from its public deployment and to anything you open from it, such
+      as this page. It does not cover third-party services you choose to use,
+      which have their own policies.
+    </p>
+
+    <h2>2. What is stored on your device</h2>
+    <p>Focus Air saves the following in your browser's own storage. None of it is transmitted to us.</p>
+    <ul>
+      <li><strong>API key.</strong> Your Gemini API key is stored in <code>localStorage</code> under the key <code>gemini_api_key</code>. It is read only by the app and sent only to <code>generativelanguage.googleapis.com</code>.</li>
+      <li><strong>Study materials.</strong> Files you upload, the text extracted from PDFs, and image data are stored in the browser database <code>StudyCockpitDB</code> (IndexedDB), in the <code>study_materials</code> object store.</li>
+      <li><strong>Saved lessons.</strong> Recaps and quiz sets you keep are stored in the same database, in the <code>saved_lessons</code> object store.</li>
+      <li><strong>Workspace state.</strong> Whiteboard cards, tutor conversation, route presets, logbook entries, theme and room preferences are stored in <code>localStorage</code>.</li>
+      <li><strong>Optional account label.</strong> If you sign in, a session record with your display name, email address, sign-in provider and account identifier is stored in <code>localStorage</code> under <code>focusair.session</code>.</li>
+    </ul>
+    <p>
+      You can delete materials one at a time from the study materials drawer, or
+      everything at once by clearing site data for this domain in your browser.
+      Deleting site data also removes your API key and any saved lessons.
+    </p>
+
+    <h2>3. What is sent to Google's Gemini API</h2>
+    <p>
+      When you ask the tutor a question, Focus Air sends your prompt, the recent
+      conversation, and the active study material to Google's Gemini API so a
+      model can answer. For uploaded documents that means the extracted page text
+      (or, for images, the image data), limited to the page range you selected.
+      These requests go directly from your browser to Google with your key. They
+      do not pass through any server operated by Focus Air. Google's handling of
+      those requests is governed by the
+      <a href="https://ai.google.dev/gemini-api/terms" rel="noopener">Gemini API terms</a>
+      and <a href="https://policies.google.com/privacy" rel="noopener">Google's privacy policy</a>.
+    </p>
+    <p>
+      If you never add an API key, nothing leaves your browser: the tutor runs in
+      its built-in offline preview mode.
+    </p>
+
+    <h2>4. Accounts and sign-in</h2>
+    <p>
+      Signing in is optional and adds only a label. You can use every part of
+      Focus Air as a guest. When you choose "Continue with Google" or "Continue
+      with Apple", the provider authenticates you and returns a basic profile
+      (display name, email address, account identifier). That profile is stored
+      in your browser, as described above, and is not sent to us. Every account
+      is a guest account: there is no administrator role, no billing role and no
+      way for any account to read another person's data.
+    </p>
+    <p>
+      Authentication with each provider is processed by Google or Apple under
+      their own privacy policies, and, if the site operator has enabled it, by
+      Google Firebase Authentication as the identity relay. Firebase may set its
+      own cookies or local storage entries for the sign-in session.
+    </p>
+
+    <h2>5. What we do not do</h2>
+    <ul>
+      <li>We do not operate a server that receives your prompts, files or key.</li>
+      <li>We do not use analytics, advertising pixels, fingerprinting or session recording.</li>
+      <li>We do not sell, rent or share personal information.</li>
+      <li>We do not ask for your name, address, phone number or payment details.</li>
+      <li>We do not send marketing email.</li>
+    </ul>
+
+    <h2>6. Third-party services the page loads</h2>
+    <p>To render the interface, the app loads code and fonts from these providers, which receive your IP address and browser details as part of any web request:</p>
+    <ul>
+      <li>Google Fonts (<code>fonts.googleapis.com</code>, <code>fonts.gstatic.com</code>) for typefaces.</li>
+      <li>jsDelivr (<code>cdn.jsdelivr.net</code>) for KaTeX maths rendering.</li>
+      <li>cdnjs (<code>cdnjs.cloudflare.com</code>) for the PDF text extractor.</li>
+      <li>unpkg (<code>unpkg.com</code>) for interface icons.</li>
+      <li>Google Identity / Firebase Authentication (<code>gstatic.com</code>, <code>apis.google.com</code>, <code>identitytoolkit.googleapis.com</code>), only when you start a sign-in.</li>
+      <li>Apple (<code>appleid.apple.com</code>), only when you start an Apple sign-in.</li>
+      <li>The static host that serves these files, which keeps standard access logs such as IP address, timestamp and requested file.</li>
+    </ul>
+
+    <h2>7. Security</h2>
+    <p>
+      The app is served over HTTPS and sets a strict Content Security Policy that
+      restricts which scripts, frames and network endpoints may run, so a
+      compromised third-party script cannot quietly forward your stored key
+      elsewhere. Uploaded files are parsed locally; PDF text extraction happens in
+      your browser. No method is perfectly secure, so avoid uploading material
+      you would not want processed by the model provider you configured.
+    </p>
+
+    <h2>8. Children</h2>
+    <p>
+      Focus Air is a study tool for general audiences and is not directed at
+      children under 13. Because the app has no accounts database, we cannot and
+      do not knowingly collect information from children.
+    </p>
+
+    <h2>9. Your choices and rights</h2>
+    <ul>
+      <li>Use the app without signing in.</li>
+      <li>Remove individual study materials from the drawer, or clear all site data in your browser to erase everything the app stored.</li>
+      <li>Remove your API key at any time from the API key dialog, or by clearing site data.</li>
+      <li>Sign out from the sign-up page, which returns you to guest status.</li>
+    </ul>
+    <p>
+      Because the app holds no server-side copy of your data, deleting it in your
+      browser is a complete deletion as far as Focus Air is concerned. Copies held
+      by Google or Apple are governed by their policies.
+    </p>
+
+    <h2>10. Changes to this policy</h2>
+    <p>
+      This policy may be updated when the app changes. The "last updated" date at
+      the top of this page always reflects the current version, and material
+      changes will be described on this page.
+    </p>
+
+    <h2>11. Contact</h2>
+    <p>
+      Questions about this policy can be raised at the project's issue tracker:
+      <a href="https://github.com/Zetaworksofficial/study-flight-cockpit/issues" rel="noopener">github.com/Zetaworksofficial/study-flight-cockpit/issues</a>.
+    </p>
+  </main>
+
+  <footer class="page-foot">
+    <span>Focus Air</span>
+    <a href="index.html">Flight deck</a>
+    <a href="signup.html">Sign up</a>
+    <a href="terms.html">Terms and Conditions</a>
+  </footer>
+</body>
+</html>

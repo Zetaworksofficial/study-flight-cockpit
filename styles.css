@@ -1479,3 +1479,23 @@ text.dg-ink { fill: var(--ink-soft); }
   margin: 0; padding: 0; border-top: 0;
   font-size: 8px; color: var(--faint); background: none;
 }
+
+/* ------------------------------------------------------------ legal / account */
+a.btn { text-decoration: none; }
+.btn.is-signed-in { border-color: rgba(5, 150, 105, 0.45); color: var(--active); }
+
+.rail-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+.rail-legal a { color: var(--muted); text-decoration: none; }
+.rail-legal a:hover { color: var(--ink); }

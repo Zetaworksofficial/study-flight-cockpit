@@ -1466,3 +1466,16 @@ text.dg-ink { fill: var(--ink-soft); }
   .md-range { display: none; }
   .sp-name { max-width: 110px; }
 }
+
+.md-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 4px 10px;
+  padding: 6px 14px 7px;
+  border-top: 1px solid var(--line);
+}
+.md-meter { font-size: 8.5px; letter-spacing: 0.06em; color: var(--active); white-space: nowrap; }
+.md-foot .md-note {
+  flex: 1 1 auto; min-width: 0;
+  margin: 0; padding: 0; border-top: 0;
+  font-size: 8px; color: var(--faint); background: none;
+}

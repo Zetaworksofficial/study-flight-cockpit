@@ -360,6 +360,23 @@
       text: text || ''
     });
     writeJSON(LS_RECAPS, recaps.slice(0, 40));
+
+    // Mirror the recap into IndexedDB so saved lessons survive a cleared cache.
+    if (window.StudyStorage && typeof window.StudyStorage.saveLessonRecap === 'function') {
+      var quizzes = [];
+      (group.actions || []).forEach(function (a) {
+        if (typeOf(a) === 'quiz' && Array.isArray(a.questions)) quizzes = quizzes.concat(a.questions);
+      });
+      window.StudyStorage.saveLessonRecap({
+        id: id,
+        title: (state.subject || 'Lesson') + ' · ' + (state.mode || 'topic') + ' recap',
+        subjectTag: state.subject || '',
+        boardActions: (group.actions || []).slice(0, 40),
+        recapSummary: text || '',
+        quizQuestions: quizzes.slice(0, 12),
+        createdAt: Date.now()
+      }).catch(function () { /* local persistence is optional */ });
+    }
   }
 
   // ----------------------------------------------------------------- stage

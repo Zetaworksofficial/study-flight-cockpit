@@ -324,7 +324,10 @@
                   </div>
                 </div>
                 <div class="md-list" id="materialsList"></div>
-                <p class="md-note mono" id="materialsNote">Files are read in this browser only. Nothing is uploaded to a server.</p>
+                <div class="md-foot">
+                  <span class="mono md-meter" id="materialsMeter">IndexedDB LOCAL · 0 FILES · 0 KB</span>
+                  <p class="md-note mono" id="materialsNote">Files are read and saved in this browser only. Nothing is uploaded to a server.</p>
+                </div>
               </section>
               <div class="source-bar" id="sourceBar" hidden></div>
               <div class="doc-actions" id="docActions" hidden>
@@ -481,6 +484,7 @@
   <script src="whiteboard.js"></script>
   <script src="rooms.js"></script>
   <script src="tutor.js"></script>
+  <script src="storage.js"></script>
   <script src="materials.js"></script>
   <script>
     App.init();

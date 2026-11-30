@@ -14,6 +14,7 @@
   var els = {};
   var seq = 0;
   var dragDepth = 0;
+  var storageWarned = false;
 
   // ---------------------------------------------------------------- helpers
   function $(id) { return document.getElementById(id); }
@@ -73,6 +74,113 @@
       out.push('[Page ' + i + ']\n' + (doc.pages[i - 1] || ''));
     }
     return out.join('\n\n');
+  }
+
+  // ------------------------------------------------------- indexeddb storage
+  function store() { return window.StudyStorage || null; }
+
+  function warnStorage() {
+    if (storageWarned) return;
+    storageWarned = true;
+    App.toast('This browser would not save the file to IndexedDB. It stays in this tab only.', 'warn');
+  }
+
+  function subjectTag() {
+    return App && App.state && App.state.settings ? App.state.settings.subject : '';
+  }
+
+  function toRecord(doc) {
+    return {
+      id: doc.id,
+      name: doc.name,
+      type: doc.kind,
+      size: doc.size || docChars(doc),
+      pageCount: doc.kind === 'pdf' ? doc.pages.length : 0,
+      extractedText: doc.kind === 'pdf' ? doc.pages.join('\f') : doc.kind === 'text' ? doc.text : '',
+      imageDataUrl: doc.kind === 'image' ? 'data:' + doc.mime + ';base64,' + doc.data : '',
+      subjectTag: subjectTag(),
+      uploadedAt: doc.addedAt || Date.now(),
+      isActive: doc.active !== false
+    };
+  }
+
+  function fromRecord(rec) {
+    if (!rec || !rec.id) return null;
+    var kind = rec.type === 'pdf' || rec.type === 'image' ? rec.type : 'text';
+    var doc = {
+      id: rec.id,
+      kind: kind,
+      name: rec.name || 'material',
+      size: rec.size || 0,
+      active: rec.isActive !== false,
+      addedAt: rec.uploadedAt || Date.now()
+    };
+    if (kind === 'pdf') {
+      doc.pages = String(rec.extractedText || '').split('\f');
+      doc.from = 1;
+      doc.to = doc.pages.length;
+    } else if (kind === 'image') {
+      var url = String(rec.imageDataUrl || '');
+      var comma = url.indexOf(',');
+      if (comma === -1) return null;
+      doc.data = url.slice(comma + 1);
+      doc.mime = (/^data:([^;]+);/.exec(url) || [])[1] || 'image/png';
+    } else {
+      doc.text = String(rec.extractedText || '');
+    }
+    return doc;
+  }
+
+  function persistDoc(doc) {
+    var s = store();
+    if (!s) return;
+    s.saveMaterial(toRecord(doc)).catch(warnStorage);
+  }
+
+  function hydrate() {
+    var s = store();
+    if (!s) return Promise.resolve();
+    return s.getAllMaterials().then(function (records) {
+      var seen = {};
+      state.docs.forEach(function (d) { seen[d.id] = true; });
+      (records || []).forEach(function (rec) {
+        if (!rec || seen[rec.id]) return;
+        var doc = fromRecord(rec);
+        if (doc) state.docs.push(doc);
+      });
+      state.docs.sort(function (a, b) { return (a.addedAt || 0) - (b.addedAt || 0); });
+      if (state.docs.length) state.open = false;
+      render();
+      setNote('Restored ' + state.docs.length + ' file' + (state.docs.length === 1 ? '' : 's') +
+        ' from IndexedDB in this browser. Nothing is uploaded to a server.');
+    }).catch(function () {
+      setNote('Local storage is unavailable here. Files stay in this tab only.');
+    });
+  }
+
+  function fmtBytes(n) {
+    if (!n || n < 0) return '0 KB';
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+    if (n >= 1024) return Math.max(1, Math.round(n / 1024)) + ' KB';
+    return n + ' B';
+  }
+
+  function updateMeter() {
+    if (!els.meter) return;
+    var count = state.docs.length;
+    var local = state.docs.reduce(function (n, d) {
+      return n + (d.size || (d.kind === 'text' ? d.text.length : d.kind === 'pdf' ? docChars(d) : 0));
+    }, 0);
+    function label(bytes) {
+      return 'IndexedDB LOCAL · ' + count + ' FILE' + (count === 1 ? '' : 'S') + ' · ' + fmtBytes(bytes);
+    }
+    els.meter.textContent = label(local);
+    var s = store();
+    if (s) {
+      s.estimate().then(function (est) {
+        if (est && est.usage) els.meter.textContent = label(est.usage);
+      }).catch(function () { /* keep the local sum */ });
+    }
   }
 
   // --------------------------------------------------------------- file read
@@ -172,7 +280,7 @@
         if (parsed.kind === 'text' && !parsed.text.trim()) {
           throw new Error(file.name + ' is empty.');
         }
-        parsed.id = 'mat-' + (++seq);
+        parsed.id = 'mat-' + Date.now().toString(36) + '-' + (++seq);
         parsed.name = file.name || ('material-' + seq);
         parsed.size = file.size || 0;
         parsed.active = true;
@@ -183,6 +291,7 @@
         }
         state.docs.push(parsed);
         added.push(parsed);
+        persistDoc(parsed);
       }).catch(function (err) {
         if (err && err.code === 'no-text') {
           App.toast(file.name + ' has no selectable text. It looks like a scan — upload page photos instead.', 'warn');
@@ -212,7 +321,9 @@
     state.docs = state.docs.filter(function (d) { return d.id !== id; });
     if (!state.docs.length) state.open = false;
     render();
-    App.toast(doc.name + ' removed from this session.', 'info');
+    var s = store();
+    if (s) s.deleteMaterial(id).catch(warnStorage);
+    App.toast(doc.name + ' deleted.', 'info');
   }
 
   function clearAll() {
@@ -220,7 +331,9 @@
     state.docs = [];
     state.open = false;
     render();
-    App.toast('All study material cleared.', 'info');
+    var s = store();
+    if (s) s.clearMaterials().catch(warnStorage);
+    App.toast('All study material deleted from this browser.', 'info');
   }
 
   function toggleDoc(id) {
@@ -228,6 +341,8 @@
     if (!doc) return;
     doc.active = !doc.active;
     render();
+    var s = store();
+    if (s) s.toggleMaterialActive(doc.id, doc.active).catch(warnStorage);
   }
 
   // ------------------------------------------------------------------ payload
@@ -325,6 +440,7 @@
     if (els.list) els.list.innerHTML = state.docs.map(rowHTML).join('');
     if (els.clear) els.clear.disabled = !any;
     if (els.count) els.count.textContent = any ? state.docs.length + ' FILE' + (state.docs.length > 1 ? 'S' : '') : 'STUDY MATERIALS';
+    updateMeter();
     if (App && typeof App.icons === 'function') App.icons();
   }
 
@@ -455,6 +571,7 @@
       close: $('materialsClose'),
       note: $('materialsNote'),
       count: $('materialsCount'),
+      meter: $('materialsMeter'),
       stage: $('boardStage'),
       drop: $('boardDrop')
     };
@@ -466,6 +583,7 @@
 
     bind();
     render();
+    hydrate();
   }
 
   window.Materials = {
